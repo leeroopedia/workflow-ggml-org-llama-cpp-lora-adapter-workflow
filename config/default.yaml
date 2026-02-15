@@ -1,0 +1,75 @@
+# Default configuration for LoRA Adapter Workflow
+# Override any setting via CLI flags or a custom config file.
+
+# --- Step 1: Obtain LoRA Adapter ---
+obtain:
+  # HuggingFace model/adapter ID (e.g., "username/my-lora-adapter")
+  adapter_id: null
+  # Local path to an already-downloaded adapter directory
+  local_path: null
+  # File patterns to download from HuggingFace
+  allow_patterns:
+    - "adapter_config.json"
+    - "adapter_model.safetensors"
+    - "adapter_model.bin"
+
+# --- Step 2: Convert LoRA to GGUF ---
+conversion:
+  # Output data type: f32, f16, bf16, q8_0, auto
+  output_type: "f16"
+  # Path to base model directory (config.json + tokenizer files)
+  # If null, resolved from adapter_config.json -> base_model_name_or_path
+  base_model_path: null
+  # HuggingFace model ID for base model (overrides base_model_path)
+  base_model_id: null
+  # Output file path (null = same directory as adapter)
+  output_file: null
+
+# --- Step 3/4: Apply or Merge ---
+mode: "merge"  # "inference" or "merge"
+
+# Option A: Runtime inference with adapter
+inference:
+  # Path to base GGUF model
+  model_path: null
+  # Path to GGUF LoRA adapter
+  adapter_path: null
+  # Adapter scaling factor (1.0 = full strength)
+  adapter_scale: 1.0
+  # Prompt for text generation
+  prompt: "Hello, how are you?"
+  # Maximum tokens to generate
+  n_predict: 128
+  # Number of GPU layers to offload (-1 = all)
+  n_gpu_layers: -1
+  # Context window size
+  n_ctx: 2048
+  # Temperature for sampling
+  temperature: 0.8
+  # Top-p nucleus sampling
+  top_p: 0.95
+
+# Option B: Merge adapter into base model
+merge:
+  # Path to base GGUF model
+  base_model_path: null
+  # List of LoRA adapters to merge (each with path and scale)
+  adapters:
+    - path: null
+      scale: 1.0
+  # Output path for merged model
+  output_file: "merged-model-f16.gguf"
+  # Number of threads for merge computation
+  n_threads: 4
+
+# --- Step 5: Quantize merged model ---
+quantize:
+  enabled: false
+  # Input: typically the merged F16 model
+  input_file: null
+  # Output file path
+  output_file: null
+  # Quantization type (e.g., Q4_K_M, Q5_K_M, Q8_0)
+  quant_type: "Q4_K_M"
+  # Path to importance matrix file (optional, improves quality)
+  imatrix: null
